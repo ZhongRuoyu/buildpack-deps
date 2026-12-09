@@ -36,7 +36,7 @@ The `extended`-tagged image contains, in addition to the tools above:
 | Tool / Library | Version |
 | -------------- | ------- |
 | zlib           | 1.4     |
-| OpenSSL        | 4.0.3   |
+| OpenSSL        | 4.1.1   |
 | curl           | 8.23.0  |
 | Git            | 2.56.1  |
 | CMake          | 4.5.0   |

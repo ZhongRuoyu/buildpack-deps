@@ -1,0 +1,13 @@
+diff --git a/test/http_test.c b/test/http_test.c
+index 8877bbf1f36eea71732a38149877bd6a8f8c60d4..a75f186991f027d3456d89f9851bfc74e2d196d9 100644
+--- a/test/http_test.c
++++ b/test/http_test.c
+@@ -789,7 +789,7 @@ static int exchange(OSSL_HTTP_REQ_CTX *rctx, BIO *wbio, BIO *rbio,
+ 
+     sent_len = BIO_get_mem_data(wbio, &sent);
+     for (i = 0; sent_len > 0 && i + strlen(KEEP_ALIVE_HDR) <= (size_t)sent_len; i++)
+-        if (strncmp(sent + i, RESP(KEEP_ALIVE_HDR)) == 0)
++        if (strncmp(sent + i, KEEP_ALIVE_HDR, sizeof(KEEP_ALIVE_HDR) - 1) == 0)
+             found_ka = 1;
+     if (!TEST_int_eq(found_ka, fixture->keep_alive != 0))
+         return 0;

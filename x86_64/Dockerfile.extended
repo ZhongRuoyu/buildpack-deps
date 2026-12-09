@@ -30,6 +30,7 @@ RUN <<RUN
     /tmp/zlib
 RUN
 
+COPY patches/openssl /usr/local/src/openssl/patches
 ARG OPENSSL_VERSION
 ARG OPENSSL_SHA256
 RUN <<RUN
@@ -43,6 +44,12 @@ RUN <<RUN
     -C /usr/local/src/openssl \
     -xzf "/tmp/openssl-${OPENSSL_VERSION}.tar.gz" \
     --strip-components=1
+  cd /usr/local/src/openssl
+  for patch in \
+    gh-34131 \
+  ; do
+    patch -p1 < "patches/${patch}.patch"
+  done
   mkdir -p /tmp/openssl
   cd /tmp/openssl
   /usr/local/src/openssl/config --prefix=/usr/local
