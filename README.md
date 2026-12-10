@@ -40,7 +40,7 @@ The `extended`-tagged image contains, in addition to the tools above:
 | curl           | 8.23.0  |
 | Git            | 2.56.1  |
 | CMake          | 4.5.1   |
-| Python         | 3.15.2  |
+| Python         | 3.15.3  |
 
 ## License
 
