@@ -38,7 +38,7 @@ The `extended`-tagged image contains, in addition to the tools above:
 | zlib           | 1.4     |
 | OpenSSL        | 4.1.1   |
 | curl           | 8.24.0  |
-| Git            | 2.56.1  |
+| Git            | 2.98.0  |
 | CMake          | 4.5.2   |
 | Python         | 3.15.3  |
 
