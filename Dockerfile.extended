@@ -1,5 +1,24 @@
 # syntax=docker/dockerfile:1
 
+FROM rust AS git-rust
+
+ARG GIT_VERSION
+ARG GIT_SHA256
+RUN <<RUN
+  set -eux
+  mkdir -p /usr/local/src/git
+  curl -fsSL "https://www.kernel.org/pub/software/scm/git/git-${GIT_VERSION}.tar.gz" \
+    -o "/tmp/git-${GIT_VERSION}.tar.gz"
+  echo "${GIT_SHA256}  /tmp/git-${GIT_VERSION}.tar.gz" |
+    sha256sum -c
+  tar \
+    -C /usr/local/src/git \
+    -xzf "/tmp/git-${GIT_VERSION}.tar.gz" \
+    --strip-components=1
+  cd /usr/local/src/git
+  cargo build --offline --release
+RUN
+
 FROM zhongruoyu/buildpack-deps:base
 
 ARG LDFLAGS="-Wl,-rpath,/usr/local/lib64 -Wl,-rpath,/usr/local/lib"
@@ -97,30 +116,18 @@ RUN
 
 ARG GIT_VERSION
 ARG GIT_SHA256
-RUN <<RUN
+RUN --mount=from=git-rust,source=/usr/local/src/git,target=/usr/local/src/git,readwrite <<RUN
   set -eux
-  mkdir -p /usr/local/src/git
-  curl -fsSL "https://www.kernel.org/pub/software/scm/git/git-${GIT_VERSION}.tar.gz" \
-    -o "/tmp/git-${GIT_VERSION}.tar.gz"
-  echo "${GIT_SHA256}  /tmp/git-${GIT_VERSION}.tar.gz" |
-    sha256sum -c
-  tar \
-    -C /usr/local/src/git \
-    -xzf "/tmp/git-${GIT_VERSION}.tar.gz" \
-    --strip-components=1
   cd /usr/local/src/git
   ./configure \
     --prefix=/usr/local
   make -j "$(nproc)" \
+    -o target/release/libgitcore.a \
+    CSPRNG_METHOD=openssl
+  make -j "$(nproc)" \
+    -o target/release/libgitcore.a \
     CSPRNG_METHOD=openssl \
-    NO_RUST=1
-  make -j "$(nproc)" install \
-    CSPRNG_METHOD=openssl \
-    NO_RUST=1
-  cd /
-  rm -rf \
-    "/tmp/git-${GIT_VERSION}.tar.gz" \
-    /usr/local/src/git
+    install
 RUN
 
 COPY patches/cmake /usr/local/src/cmake/patches
