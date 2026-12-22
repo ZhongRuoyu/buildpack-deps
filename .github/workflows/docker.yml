@@ -33,6 +33,8 @@ jobs:
     with:
       tag: base
       build-args: |
+        CA_CERTIFICATES_VERSION
+        CA_CERTIFICATES_SHA256
         GCC_VERSION
         GCC_SHA256
         MAKE_VERSION

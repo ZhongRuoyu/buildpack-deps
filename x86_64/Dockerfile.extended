@@ -79,6 +79,7 @@ RUN <<RUN
   cd /tmp/curl
   /usr/local/src/curl/configure \
     --prefix=/usr/local \
+    --with-ca-bundle="${CURL_CA_BUNDLE}" \
     --with-openssl \
     --without-libpsl
   make -j "$(nproc)"

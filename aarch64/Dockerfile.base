@@ -2,6 +2,15 @@
 
 FROM centos:7
 
+ARG CA_CERTIFICATES_VERSION
+ARG CA_CERTIFICATES_SHA256
+ADD \
+  --chmod=0644 \
+  --checksum="sha256:${CA_CERTIFICATES_SHA256}" \
+  "https://curl.se/ca/cacert-${CA_CERTIFICATES_VERSION}.pem" \
+  /etc/ssl/certs/cacert.pem
+ENV CURL_CA_BUNDLE=/etc/ssl/certs/cacert.pem
+
 RUN <<RUN
   set -eux
   sed \

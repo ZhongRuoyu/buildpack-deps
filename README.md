@@ -24,12 +24,13 @@ Two tags are provided: `base` and `extended`.
 
 The `base`-tagged image contains the basic tools, including:
 
-| Tool / Library       | Version |
-| -------------------- | ------- |
-| GCC                  | 16.2.0  |
-| GNU Make             | 4.4.1   |
-| Linux kernel headers | 7.3.8   |
-| GNU Binutils         | 2.47    |
+| Tool / Library       | Version    |
+| -------------------- | ---------- |
+| CA certificates      | 2026-12-03 |
+| GCC                  | 16.2.0     |
+| GNU Make             | 4.4.1      |
+| Linux kernel headers | 7.3.8      |
+| GNU Binutils         | 2.47       |
 
 The `extended`-tagged image contains, in addition to the tools above:
 
