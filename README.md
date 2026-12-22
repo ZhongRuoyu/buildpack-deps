@@ -12,8 +12,7 @@ The pre-built images are available on Docker Hub as
 and on GitHub Container Registry as
 [`ghcr.io/zhongruoyu/buildpack-deps`](https://ghcr.io/zhongruoyu/buildpack-deps).
 
-The x86_64 images are based on the `debian/eol:wheezy` image, which provides
-glibc 2.13.
+The x86_64 images are based on the `centos:6` image, which provides glibc 2.12.
 This version of glibc is compatible with most legacy systems that are still in
 use today.
 
@@ -24,13 +23,12 @@ Two tags are provided: `base` and `extended`.
 
 The `base`-tagged image contains the basic tools, including:
 
-| Tool / Library       | Version    |
-| -------------------- | ---------- |
-| CA certificates      | 2026-12-03 |
-| GCC                  | 16.2.0     |
-| GNU Make             | 4.4.1      |
-| Linux kernel headers | 7.3.8      |
-| GNU Binutils         | 2.47       |
+| Tool / Library  | Version    |
+| --------------- | ---------- |
+| CA certificates | 2026-12-03 |
+| GCC             | 16.2.0     |
+| GNU Make        | 4.4.1      |
+| GNU Binutils    | 2.47       |
 
 The `extended`-tagged image contains, in addition to the tools above:
 

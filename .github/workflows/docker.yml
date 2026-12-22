@@ -33,16 +33,15 @@ jobs:
     with:
       tag: base
       build-args: |
+        BASE_IMAGE
         CA_CERTIFICATES_VERSION
         CA_CERTIFICATES_SHA256
+        BINUTILS_VERSION
+        BINUTILS_SHA256
         GCC_VERSION
         GCC_SHA256
         MAKE_VERSION
         MAKE_SHA256
-        LINUX_HEADERS_VERSION
-        LINUX_HEADERS_SHA256
-        BINUTILS_VERSION
-        BINUTILS_SHA256
       push: ${{ github.ref == 'refs/heads/main' }}
 
   extended:
