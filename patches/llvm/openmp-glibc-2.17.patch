@@ -1,0 +1,19 @@
+diff --git a/openmp/runtime/src/ompt-general.cpp b/openmp/runtime/src/ompt-general.cpp
+index 1682f7e74bd14655838163952ed8e624385ca3fc..57f49872bd1c4d449e1c0f532520b078b2fb546a 100644
+--- a/openmp/runtime/src/ompt-general.cpp
++++ b/openmp/runtime/src/ompt-general.cpp
+@@ -60,10 +60,12 @@
+ static FILE *verbose_file;
+ static int verbose_init;
+ 
+-#if defined(__GLIBC__)
++#if !defined(__GLIBC__)
++#define OMPT_GETENV getenv
++#elif __GLIBC_PREREQ(2, 17)
+ #define OMPT_GETENV secure_getenv
+ #else
+-#define OMPT_GETENV getenv
++#define OMPT_GETENV __secure_getenv
+ #endif
+ 
+ /*****************************************************************************

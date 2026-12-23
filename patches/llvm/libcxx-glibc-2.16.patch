@@ -1,0 +1,16 @@
+diff --git a/libcxx/src/include/aligned_alloc.h b/libcxx/src/include/aligned_alloc.h
+index 24ca26ce0452547b9692de49c3aae6958aaa0dfd..d4811ef47758460d3e62580bdecb711f24044574 100644
+--- a/libcxx/src/include/aligned_alloc.h
++++ b/libcxx/src/include/aligned_alloc.h
+@@ -30,8 +30,9 @@ inline _LIBCPP_HIDE_FROM_ABI void* __libcpp_aligned_alloc(std::size_t __alignmen
+ #  if defined(_LIBCPP_MSVCRT_LIKE)
+   return ::_aligned_malloc(__size, __alignment);
+ 
+-// Android only provides aligned_alloc when targeting API 28 or higher.
+-#  elif !defined(__ANDROID__) || __ANDROID_API__ >= 28
++// aligned_alloc requires Android API 28+ or glibc 2.16+.
++#  elif (!defined(__ANDROID__) || __ANDROID_API__ >= 28) && \
++        (!defined(__GLIBC__) || _LIBCPP_GLIBC_PREREQ(2, 16))
+   // aligned_alloc() requires that __size is a multiple of __alignment,
+   // but for C++ [new.delete.general], only states "if the value of an
+   // alignment argument passed to any of these functions is not a valid

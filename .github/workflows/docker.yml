@@ -69,3 +69,19 @@ jobs:
         PYTHON_VERSION
         PYTHON_SHA256
       push: ${{ github.ref == 'refs/heads/main' }}
+
+  llvm:
+    name: Build llvm image
+    needs: extended
+    uses: $/.github/workflows/docker-build.yml
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+    permissions:
+      contents: read
+      packages: write # for pushing image and cache
+    with:
+      tag: llvm
+      build-args: |
+        LLVM_VERSION
+        LLVM_SHA256
+      push: ${{ github.ref == 'refs/heads/main' }}

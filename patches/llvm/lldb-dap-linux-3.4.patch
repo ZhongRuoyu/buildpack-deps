@@ -1,0 +1,14 @@
+diff --git a/lldb/tools/lldb-dap/tool/lldb-dap.cpp b/lldb/tools/lldb-dap/tool/lldb-dap.cpp
+index 0882e593dc330a4b4b4abbc641d148ed255f10ba..bc3c8743ebea30210ffabdc2324eaa5916c4a58b 100644
+--- a/lldb/tools/lldb-dap/tool/lldb-dap.cpp
++++ b/lldb/tools/lldb-dap/tool/lldb-dap.cpp
+@@ -89,6 +89,9 @@ typedef int socklen_t;
+ 
+ #if defined(__linux__)
+ #include <sys/prctl.h>
++#ifndef PR_SET_PTRACER
++#define PR_SET_PTRACER 0x59616d61
++#endif
+ #endif
+ 
+ using namespace lldb_dap;

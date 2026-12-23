@@ -19,7 +19,7 @@ use today.
 The AArch64 images are based on the `centos:7` image, which provides glibc 2.17.
 This version of glibc is the first that supports AArch64.
 
-Two tags are provided: `base` and `extended`.
+Three tags are provided: `base`, `extended`, and `llvm`.
 
 The `base`-tagged image contains the basic tools, including:
 
@@ -40,6 +40,12 @@ The `extended`-tagged image contains, in addition to the tools above:
 | Git            | 2.98.0  |
 | CMake          | 4.5.2   |
 | Python         | 3.15.3  |
+
+The `llvm`-tagged image contains, in addition to the tools above:
+
+| Tool / Library | Version |
+| -------------- | ------- |
+| LLVM           | 23.1.8  |
 
 ## License
 

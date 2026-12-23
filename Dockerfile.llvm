@@ -1,0 +1,51 @@
+# syntax=docker/dockerfile:1
+
+FROM zhongruoyu/buildpack-deps:extended
+
+ARG LDFLAGS="-Wl,-rpath,/usr/local/lib64 -Wl,-rpath,/usr/local/lib"
+
+COPY patches/llvm /usr/local/src/llvm/patches
+ARG LLVM_VERSION
+ARG LLVM_SHA256
+RUN <<RUN
+  set -eux
+  mkdir -p /usr/local/src/llvm
+  curl -fsSL "https://github.com/llvm/llvm-project/releases/download/llvmorg-${LLVM_VERSION}/llvm-project-${LLVM_VERSION}.src.tar.xz" \
+    -o "/tmp/llvm-${LLVM_VERSION}.tar.xz"
+  echo "${LLVM_SHA256}  /tmp/llvm-${LLVM_VERSION}.tar.xz" |
+    sha256sum -c
+  tar \
+    -C /usr/local/src/llvm \
+    -xJf "/tmp/llvm-${LLVM_VERSION}.tar.xz" \
+    --strip-components=1
+  cd /usr/local/src/llvm
+  for patch in \
+    libcxx-glibc-2.16 \
+    lldb-dap-linux-3.4 \
+    openmp-glibc-2.17 \
+  ; do
+    patch -p1 < "patches/${patch}.patch"
+  done
+  cmake -S /usr/local/src/llvm/llvm \
+    -B /tmp/llvm \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr/local \
+    -DLLVM_ENABLE_PROJECTS="clang;clang-tools-extra;lld;lldb" \
+    -DLLVM_ENABLE_RUNTIMES="compiler-rt;libcxx;libcxxabi;libunwind;openmp" \
+    -DLLVM_BUILD_LLVM_DYLIB=ON \
+    -DLLVM_LINK_LLVM_DYLIB=ON \
+    -DLLVM_INCLUDE_BENCHMARKS=OFF \
+    -DLLVM_INCLUDE_EXAMPLES=OFF \
+    -DLLVM_INCLUDE_TESTS=OFF \
+    -DRUNTIMES_CMAKE_ARGS="-DCMAKE_C_FLAGS=--gcc-toolchain=/usr/local;-DCMAKE_CXX_FLAGS=--gcc-toolchain=/usr/local" \
+    -DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON \
+    -DLIBCXX_ADDITIONAL_LIBRARIES=rt \
+    -DLIBOMP_OMPD_GDB_SUPPORT=OFF
+  cmake --build /tmp/llvm -j "$(nproc)"
+  cmake --install /tmp/llvm -j "$(nproc)" --strip
+  cd /
+  rm -rf \
+    "/tmp/llvm-${LLVM_VERSION}.tar.xz" \
+    /usr/local/src/llvm \
+    /tmp/llvm
+RUN
