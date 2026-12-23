@@ -27,29 +27,7 @@ env:
   BUILD_CACHE_REPOSITORY: ghcr.io/zhongruoyu/buildpack-deps/cache
 
 jobs:
-  metadata:
-    name: Determine metadata
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    outputs:
-      tags: ${{ steps.metadata.outputs.tags }}
-      labels: ${{ steps.metadata.outputs.labels }}
-    steps:
-      - name: Determine metadata
-        id: metadata
-        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
-        with:
-          images: |
-            ${{ env.DOCKERHUB_REPOSITORY }}
-            ${{ env.GHCR_REPOSITORY }}
-          flavor: |
-            latest=false
-          tags: |
-            ${{ inputs.tag }}
-
   build:
-    needs: metadata
     strategy:
       fail-fast: false
       matrix:
@@ -116,7 +94,6 @@ jobs:
         with:
           file: Dockerfile.${{ inputs.tag }}
           platforms: linux/${{ matrix.arch }}
-          labels: ${{ needs.metadata.outputs.labels }}
           build-args: ${{ inputs.build-args }}
           cache-from: ${{ steps.setup.outputs.cache_from }}
           cache-to: ${{ steps.setup.outputs.cache_to }}
@@ -137,7 +114,7 @@ jobs:
   merge:
     name: Merge
     if: inputs.push
-    needs: [metadata, build]
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: docker
@@ -165,17 +142,25 @@ jobs:
           path: ${{ runner.temp }}/digests
           pattern: digests-${{ inputs.tag }}-*
           merge-multiple: true
+      - name: Determine metadata
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: |
+            ${{ env.DOCKERHUB_REPOSITORY }}
+            ${{ env.GHCR_REPOSITORY }}
+          flavor: latest=false
+          tags: ${{ inputs.tag }}
+        env:
+          DOCKER_METADATA_ANNOTATIONS_LEVELS: index
       - name: Create manifest list and push
         run: |
-          mapfile -t tags <<< "$TAGS"
-          tag_args=()
-          for tag in "${tags[@]}"; do
-            tag_args+=(--tag="$tag")
-          done
+          mapfile -t tags <<< "$DOCKER_METADATA_OUTPUT_TAGS"
+          mapfile -t annotations <<< "$DOCKER_METADATA_OUTPUT_ANNOTATIONS"
           images=(
             "$GHCR_REPOSITORY@sha256:$(cat "$RUNNER_TEMP"/digests/x86_64)"
             "$GHCR_REPOSITORY@sha256:$(cat "$RUNNER_TEMP"/digests/aarch64)"
           )
-          docker buildx imagetools create "${tag_args[@]}" "${images[@]}"
-        env:
-          TAGS: ${{ needs.metadata.outputs.tags }}
+          docker buildx imagetools create \
+            "${tags[@]/#/--tag=}" \
+            "${annotations[@]/#/--annotation=}" \
+            "${images[@]}"
