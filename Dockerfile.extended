@@ -146,7 +146,7 @@ RUN <<RUN
     --strip-components=1
   cd /usr/local/src/cmake
   for patch in \
-    libuv-glibc-2.13 \
+    libuv-glibc-2.14 \
   ; do
     patch -p1 < "patches/${patch}.patch"
   done
