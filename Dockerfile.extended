@@ -106,7 +106,7 @@ RUN <<RUN
     --with-openssl \
     --without-libpsl
   make -j "$(nproc)"
-  make -j "$(nproc)" install
+  make -j "$(nproc)" install-strip
   cd /
   rm -rf \
     "/tmp/curl-${CURL_VERSION}.tar.gz" \
@@ -127,6 +127,7 @@ RUN --mount=from=git-rust,source=/usr/local/src/git,target=/usr/local/src/git,re
   make -j "$(nproc)" \
     -o target/release/libgitcore.a \
     CSPRNG_METHOD=openssl \
+    INSTALL_STRIP=-s \
     install
 RUN
 
@@ -156,7 +157,7 @@ RUN <<RUN
     --prefix=/usr/local \
     --parallel="$(nproc)"
   make -j "$(nproc)"
-  make -j "$(nproc)" install
+  make -j "$(nproc)" install/strip
   cd /
   rm -rf \
     "/tmp/cmake-${CMAKE_VERSION}.tar.gz" \
