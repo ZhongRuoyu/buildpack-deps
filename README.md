@@ -5,6 +5,12 @@ and libraries on legacy systems.
 They are useful for building software that target a wide range of systems,
 including legacy ones.
 
+If you are targeting a specific Debian or Ubuntu release, consider
+[gcc-ports](https://github.com/ZhongRuoyu/gcc-ports) or
+[llvm-ports](https://github.com/ZhongRuoyu/llvm-ports).
+Both projects offer Docker images tagged by toolchain version and distribution
+codename.
+
 ## Images
 
 The pre-built images are available on Docker Hub as
